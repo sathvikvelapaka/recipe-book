@@ -167,7 +167,7 @@
 
   &::before,
   &::after {
-    content: '';
+    content: "";
     position: absolute;
     top: -4.5px;
     border: 5px solid transparent;
@@ -180,5 +180,109 @@
   &::after {
     right: 0;
     border-right-color: var(--border);
+  }
+}
+
+/* Mer plats för recepten */
+.container {
+  max-width: 1050px;
+}
+
+/* Receptsektion */
+.recipes-section {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid #ddd;
+}
+
+/* Kategorifilter */
+.filter-section {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.filter-section select {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+/* Receptkort */
+.recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.recipe-card {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+
+.recipe-card h3 {
+  color: #287348;
+  margin-top: 0;
+}
+
+/* Receptdetaljer och formulär */
+.recipe-details,
+.recipe-form-section {
+  background: white;
+  padding: 25px;
+  margin-top: 28px;
+  border-radius: 12px;
+  border: 1px solid #e0e0e0;
+}
+
+.recipe-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.recipe-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.recipe-form textarea {
+  min-height: 100px;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.recipe-form select {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.recipe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.delete-button {
+  background: #b42318;
+}
+
+@media (max-width: 600px) {
+  .container {
+    margin: 20px auto;
+    padding: 14px;
+  }
+
+  .recipe-grid {
+    grid-template-columns: 1fr;
   }
 }

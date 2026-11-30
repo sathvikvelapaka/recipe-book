@@ -6,6 +6,7 @@ import {
   onAuthStateChanged,
 } from "firebase/auth";
 import axios from "axios";
+import RecipeBook from "./components/RecipeBook.jsx";
 
 import { auth } from "./firebase/firebase.js";
 
@@ -158,6 +159,8 @@ function App() {
           </button>
         </section>
       )}
+
+      <RecipeBook user={user} />
     </main>
   );
 }
