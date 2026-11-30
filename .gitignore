@@ -1,5 +1,24 @@
+
+# Dependencies
 node_modules/
+
+# Environment variables
 .env
-dist/
-*.log
+.env.*
+!.env.example
+
+# Firebase private keys
 *serviceAccount*.json
+firebaseServiceAccountKey.json
+
+# Build files
+dist/
+coverage/
+
+# Logs
+*.log
+
+# Vercel
+.vercel/
+
+
