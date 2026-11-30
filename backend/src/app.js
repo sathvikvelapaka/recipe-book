@@ -22,6 +22,7 @@
 import express from "express";
 import cors from "cors";
 import pool from "./db.js";
+import recipeRoutes from "./routes/recipes.js";
 
 const app = express();
 
@@ -60,4 +61,5 @@ app.get("/api/db-test", async (req, res) => {
   }
 });
 
+app.use("/api/recipes", recipeRoutes);
 export default app;
