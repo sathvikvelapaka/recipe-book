@@ -51,7 +51,7 @@ recipe-book/
    cd recipe-book
    ```
 
-2. Create local environment files from the examples:
+2. **(Optional for public browsing; required for Firebase login/CRUD)** Create local environment files from the examples:
 
    ```powershell
    Copy-Item .env.example .env
@@ -59,7 +59,7 @@ recipe-book/
    Copy-Item .\frontend\.env.example .\frontend\.env
    ```
 
-   Fill in the Firebase values in `backend/.env` (Firebase Admin service account) and `frontend/.env` (Firebase web app). Keep these `.env` files **out of Git**. The sample PostgreSQL and pgAdmin passwords are for local development only. If you change the PostgreSQL password in the root `.env`, update the local `DATABASE_URL` in `backend/.env` as well. If a database volume was previously initialized, changing the environment variable alone does not reset its existing database password.
+   `docker-compose.yml` includes local default values so you can start the stack and browse public recipes without `.env` files. To enable user registration/login and protected CRUD operations, fill in the Firebase values in `backend/.env` (Firebase Admin service account) and `frontend/.env` (Firebase web app). Keep these `.env` files **out of Git**. The sample PostgreSQL and pgAdmin passwords are for local development only. If you change the PostgreSQL password in the root `.env`, update the local `DATABASE_URL` in `backend/.env` as well. If a database volume was previously initialized, changing the environment variable alone does not reset its existing database password.
    - `frontend/.env`: `VITE_API_URL=http://localhost:5001` for local Docker development.
    - `backend/.env`: `CLIENT_URL=http://localhost:5173` to permit local browser requests.
    - `backend/.env`: use the private Firebase service-account values only on the server. Keep `FIREBASE_PRIVATE_KEY` intact, including its PEM header/footer and line breaks (`\n` when encoded as a single line).
@@ -71,15 +71,10 @@ recipe-book/
    docker compose ps
    ```
 
-4. **Initialize the recipes table for a fresh database.** Run this from the repository root (the example PostgreSQL username/database match the supplied `.env.example`):
+4. **Database initialization:** On a fresh database volume, `docker-compose.yml` automatically runs `database/schema.sql` and `database/seed.sql` on first startup. If you are reusing an older database volume without the `recipes` table, run them manually from the repository root:
 
    ```powershell
    Get-Content .\database\schema.sql -Raw | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U recipe_user -d recipe_book
-   ```
-
-   Optional: insert a public demo recipe so visitors immediately see data:
-
-   ```powershell
    Get-Content .\database\seed.sql -Raw | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U recipe_user -d recipe_book
    ```
 

@@ -1,32 +1,3 @@
-# services:
-#   db:
-#     image: postgres:17
-#     container_name: recipe_book_db
-#     restart: unless-stopped
-#     environment:
-#       POSTGRES_USER: ${recipe_user}
-#       POSTGRES_PASSWORD: ${recipe_password}
-#       POSTGRES_DB: ${recipe_book}
-#     ports:
-#       - "5432:5432"
-#     volumes:
-#       - postgres_data:/var/lib/postgresql/data
-
-#   pgadmin:
-#     image: dpage/pgadmin4:9
-#     container_name: recipe_book_pgadmin
-#     restart: unless-stopped
-#     environment:
-#       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
-#       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
-#     ports:
-#       - "5050:80"
-#     depends_on:
-#       - db
-
-# volumes:
-#   postgres_data:
-
 services:
   # PostgreSQL-databas
   db:
@@ -34,17 +5,19 @@ services:
     container_name: recipe_book_db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:-recipe_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-recipe_password}
+      POSTGRES_DB: ${POSTGRES_DB:-recipe_book}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
     healthcheck:
       test:
         - CMD-SHELL
-        - "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"
+        - "pg_isready -U $${POSTGRES_USER:-recipe_user} -d $${POSTGRES_DB:-recipe_book}"
       interval: 5s
       timeout: 5s
       retries: 10
@@ -55,8 +28,8 @@ services:
     container_name: recipe_book_pgadmin
     restart: unless-stopped
     environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@recipebook.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin123}
     ports:
       - "5050:80"
     depends_on:
@@ -68,14 +41,27 @@ services:
     build: ./backend
     container_name: recipe_book_backend
     restart: unless-stopped
+    command: npm run dev
     env_file:
-      - ./backend/.env
+      - path: ./backend/.env
+        required: false
     environment:
       PORT: "5001"
-      DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}"
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-recipe_user}:${POSTGRES_PASSWORD:-recipe_password}@db:5432/${POSTGRES_DB:-recipe_book}"
       CLIENT_URL: "http://localhost:5173"
     ports:
       - "5001:5001"
+    volumes:
+      - ./backend/src:/app/src
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:5001/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 5s
+      timeout: 5s
+      retries: 10
     depends_on:
       db:
         condition: service_healthy
@@ -86,11 +72,20 @@ services:
     container_name: recipe_book_frontend
     restart: unless-stopped
     env_file:
-      - ./frontend/.env
+      - path: ./frontend/.env
+        required: false
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:5001}
     ports:
       - "5173:5173"
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/index.html:/app/index.html
+      - ./frontend/public:/app/public
+      - ./frontend/vite.config.js:/app/vite.config.js
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
 volumes:
   postgres_data:

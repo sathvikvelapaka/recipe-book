@@ -8,11 +8,11 @@ import {
 import axios from "axios";
 import RecipeBook from "./components/RecipeBook.jsx";
 
-import { auth } from "./firebase/firebase.js";
+import { auth, isFirebaseConfigured } from "./firebase/firebase.js";
 
 function App() {
   const [user, setUser] = useState(null);
-  const [authLoading, setAuthLoading] = useState(true);
+  const [authLoading, setAuthLoading] = useState(Boolean(auth));
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,6 +24,10 @@ function App() {
 
   // Lyssna på ändringar i inloggningsstatus
   useEffect(() => {
+    if (!auth) {
+      return undefined;
+    }
+
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
       setAuthLoading(false);
@@ -36,6 +40,10 @@ function App() {
   // Registrera eller logga in
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!auth) {
+      setError("Firebase authentication is not configured in frontend/.env.");
+      return;
+    }
     setError("");
     setLoading(true);
 
@@ -102,6 +110,13 @@ function App() {
       {!user ? (
         <section className="panel">
           <h2>{isRegistering ? "Register" : "Login"}</h2>
+          {!isFirebaseConfigured && (
+            <p className="muted">
+              Firebase authentication is not configured yet (add your Firebase
+              keys to <code>frontend/.env</code> to enable login). You can still
+              browse all public recipes below.
+            </p>
+          )}
 
           <form onSubmit={handleSubmit}>
             <label htmlFor="email">Email</label>

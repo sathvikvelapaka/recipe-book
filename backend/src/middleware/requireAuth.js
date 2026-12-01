@@ -2,6 +2,12 @@ import { getAuth } from "firebase-admin/auth";
 import firebaseApp from "../firebaseAdmin.js";
 
 export const requireAuth = async (req, res, next) => {
+  if (!firebaseApp) {
+    return res.status(503).json({
+      message: "Firebase authentication is not configured on the server",
+    });
+  }
+
   const authorization = req.headers.authorization;
 
   if (!authorization || !authorization.startsWith("Bearer ")) {
